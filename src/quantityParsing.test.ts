@@ -237,6 +237,37 @@ describe('quantity scanner edge cases', () => {
  * The budget is deliberately loose — the point is exponential vs. not, and the
  * pre-fix cost for 32 digits was measured in tens of seconds.
  */
+/** Min-of-runs wall time in ms, after one warmup. Min rejects GC/scheduler noise (additive only). */
+const minTime = (fn: () => void, runs = 5): number => {
+  fn();
+  let best = Infinity;
+  for (let i = 0; i < runs; i++) {
+    const t = Bun.nanoseconds();
+    fn();
+    best = Math.min(best, Bun.nanoseconds() - t);
+  }
+  return best / 1e6;
+};
+
+/**
+ * Asserts ~linear scaling via time ratio at `n` vs `4n` — machine speed cancels out.
+ * Linear ≈ 4×, quadratic ≈ 16×; threshold 8×. `n` doubles from its start until the small
+ * run takes ≥2ms: sub-ms timings are noise, and JSC's regex engine has a size-dependent
+ * cliff (~20× between 10k and 20k digits) that a ratio straddling it misreads as superlinear.
+ * Absolute backstop catches inputs catastrophic at every size.
+ */
+const expectLinear = (make: (n: number) => string, run: (s: string) => void, n: number) => {
+  let tSmall = minTime(() => run(make(n)));
+  while (tSmall < 2 && n < 1_000_000) {
+    n *= 2;
+    tSmall = minTime(() => run(make(n)));
+  }
+  const big = make(n * 4);
+  const tBig = minTime(() => run(big));
+  expect(tBig).toBeLessThan(5_000);
+  expect(tBig / tSmall).toBeLessThan(8);
+};
+
 describe('trailing quantity regex backtracking', () => {
   const regex = buildTrailingQuantityRegex(defaultRangeSeparators);
 
@@ -258,25 +289,23 @@ describe('trailing quantity regex backtracking', () => {
   /**
    * Unanchored and `$`-terminated, so each start position is tried; these once cost
    * quadratic-to-quartic time (or hit JSC's backtrack cap and silently returned `null`).
-   * Lines are ~20k chars, so the budget separates linear from not.
+   * Large size is ~20k chars; asserted via scaling ratio, not wall time.
    */
-  test.each([
-    ['whitespace run', `salt${' '.repeat(10_000)}y`],
+  test.each<[string, (n: number) => string, number]>([
+    ['whitespace run', n => `salt${' '.repeat(n)}y`, 2_500],
     // Needs `numeric-quantity` >= v3.3.4
-    ['whitespace after sign', `oz-${' '.repeat(20_000)}1+`],
-    ['digit run', `x ${'1'.repeat(20_000)} !`],
-    ['slash chain', `x ${'1/'.repeat(10_000)}!`],
-    ['comma chain', `x ${'1,'.repeat(10_000)}!`],
-    ['underscore chain', `x ${'_1'.repeat(10_000)} !`],
-    ['dot chain', `x ${'1.'.repeat(10_000)}!`],
-    ['letter/digit chain', `x ${'a1'.repeat(10_000)} !`],
-    ['exponent chain', `x ${'1e'.repeat(10_000)}!`],
-    ['x-prefix chain', `${'x1'.repeat(10_000)} !`],
-    ['hyphenated unit chain', `${'0oz-'.repeat(5_000)}\tg`],
-  ])('fails fast on a %s', (_, line) => {
-    const start = performance.now();
-    regex.exec(line);
-    expect(performance.now() - start).toBeLessThan(250);
+    ['whitespace after sign', n => `oz-${' '.repeat(n)}1+`, 5_000],
+    ['digit run', n => `x ${'1'.repeat(n)} !`, 5_000],
+    ['slash chain', n => `x ${'1/'.repeat(n)}!`, 2_500],
+    ['comma chain', n => `x ${'1,'.repeat(n)}!`, 2_500],
+    ['underscore chain', n => `x ${'_1'.repeat(n)} !`, 2_500],
+    ['dot chain', n => `x ${'1.'.repeat(n)}!`, 2_500],
+    ['letter/digit chain', n => `x ${'a1'.repeat(n)} !`, 2_500],
+    ['exponent chain', n => `x ${'1e'.repeat(n)}!`, 2_500],
+    ['x-prefix chain', n => `${'x1'.repeat(n)} !`, 2_500],
+    ['hyphenated unit chain', n => `${'0oz-'.repeat(n)}\tg`, 1_250],
+  ])('scales linearly on a %s', (_, make, n) => {
+    expectLinear(make, s => regex.exec(s), n);
   });
 
   test('never yields an empty qty2', () => {
@@ -291,20 +320,21 @@ describe('trailing quantity regex backtracking', () => {
 
 /** Same lines as above, but through the leading/trailing quantity scans and unit lookups. */
 describe('parse pipeline superlinear inputs', () => {
-  test.each([
-    ['vulgar run', '½'.repeat(10_000)],
-    ['unmatched sign', `1+${'٣'.repeat(10_000)}cupe`],
-    ['unslashed gap', `٣\t${'٣'.repeat(10_000)}fl_`],
-    ['digit gap', `0 ${'0'.repeat(10_000)}+⨯`],
-    ['spaced digits', `${'1 '.repeat(10_000)}x`],
-    ['separator run', `${'1__'.repeat(5_000)}x`],
-    ['decimal gap', `1. ${'1'.repeat(10_000)}x`],
-    ['astral gap', `𝟙 ${'𝟙'.repeat(10_000)} cups`],
-    ['slashed unit', `2 cups${'/1'.repeat(10_000)}`],
-  ])('parses a %s fast', (_, line) => {
-    const start = performance.now();
-    const result = parseIngredient(line, { descriptionMeasurements: true });
-    expect(performance.now() - start).toBeLessThan(250);
-    expect(result.length).toBeGreaterThan(0);
+  test.each<[string, (n: number) => string, number]>([
+    ['vulgar run', n => '½'.repeat(n), 2_500],
+    ['unmatched sign', n => `1+${'٣'.repeat(n)}cupe`, 2_500],
+    ['unslashed gap', n => `٣\t${'٣'.repeat(n)}fl_`, 2_500],
+    ['digit gap', n => `0 ${'0'.repeat(n)}+⨯`, 2_500],
+    ['spaced digits', n => `${'1 '.repeat(n)}x`, 2_500],
+    ['separator run', n => `${'1__'.repeat(n)}x`, 1_250],
+    ['decimal gap', n => `1. ${'1'.repeat(n)}x`, 2_500],
+    ['astral gap', n => `𝟙 ${'𝟙'.repeat(n)} cups`, 2_500],
+    ['slashed unit', n => `2 cups${'/1'.repeat(n)}`, 2_500],
+  ])('scales linearly on a %s', (_, make, n) => {
+    expectLinear(
+      make,
+      s => expect(parseIngredient(s, { descriptionMeasurements: true }).length).toBeGreaterThan(0),
+      n
+    );
   });
 });
