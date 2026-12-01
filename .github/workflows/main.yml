@@ -6,30 +6,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
-    name: Build, test, and lint
-    runs-on: ubuntu-latest
+  ci:
+    uses: jakeboone02/lib-tools/.github/workflows/ci.yml@e84c3080676f416beb84e57aa4b941b29bbacce6 # main
     permissions:
       contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-      - run: bun install --frozen-lockfile
-      - run: bunx tsc
-      - run: bunx tsc -p ci
-      - run: bun run build
-      - run: bun run test
-      - run: bun run fmt --check
-      - run: bun run lint --format=github
-      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
-        env:
-          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
-      - name: Are the types wrong?
-        run: bunx @arethetypeswrong/cli --pack .
-      - name: PubLint
-        run: bunx publint
-      - name: Publish to pkg.pr.new
-        run: bunx pkg-pr-new publish --packageManager=bun,npm,pnpm --bun --template=./ci
+    secrets: inherit

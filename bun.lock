@@ -8,7 +8,7 @@
         "numeric-quantity": "^3.3.7",
       },
       "devDependencies": {
-        "@arethetypeswrong/cli": "^0.18.5",
+        "@jakeboone02/lib-tools": "github:jakeboone02/lib-tools",
         "@types/bun": "^1.4.4",
         "@types/node": "^26.6.6",
         "@types/web": "^0.0.367",
@@ -17,7 +17,6 @@
         "oxfmt": "^0.79.0",
         "oxlint": "^1.94.0",
         "oxlint-tsgolint": "^7.0.2007",
-        "publint": "^0.3.25",
         "tsdown": "^0.23.7",
         "typedoc": "^0.28.20",
         "typescript": "^6.0.3",
@@ -42,6 +41,8 @@
     "@emnapi/wasi-threads": ["@emnapi/wasi-threads@2.2.0", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw=="],
 
     "@gerrit0/mini-shiki": ["@gerrit0/mini-shiki@3.23.0", "", { "dependencies": { "@shikijs/engine-oniguruma": "^3.23.0", "@shikijs/langs": "^3.23.0", "@shikijs/themes": "^3.23.0", "@shikijs/types": "^3.23.0", "@shikijs/vscode-textmate": "^10.0.2" } }, "sha512-bEMORlG0cqdjVyCEuU0cDQbORWX+kYCeo0kV1lbxF5bt4r7SID2l9bqsxJEM0zndaxpOUT7riCyIVEuqq/Ynxg=="],
+
+    "@jakeboone02/lib-tools": ["@jakeboone02/lib-tools@github:jakeboone02/lib-tools#e84c308", { "dependencies": { "@arethetypeswrong/cli": "^0.18.5", "pkg-pr-new": "^0.0.95", "publint": "^0.3.25" }, "peerDependencies": { "oxfmt": ">=0.79", "typedoc": ">=0.28" }, "optionalPeers": ["oxfmt", "typedoc"], "bin": { "lib-tools": "./bin/lib-tools.ts" } }, "jakeboone02-lib-tools-e84c308", "sha512-oZEu+ofJzos+mKSSIPE+i1f4mOSFAo5sq1i1dU0RrIxacF9Ziwaei8DHyk015b2HKCTPxwZ3vA+GAFYDZ07//A=="],
 
     "@loaderkit/resolve": ["@loaderkit/resolve@1.0.6", "", { "dependencies": { "@braidai/lang": "^1.0.0" } }, "sha512-G8FdIoF5CypfwmD9rl8BXod5HDn8JqB0CCNBXDTaRZ+yRYhARrrSToX1zg1zy9jX3zLqigsELwhT4gNtkdQAUg=="],
 
@@ -342,6 +343,8 @@
     "picocolors": ["picocolors@1.1.1", "", {}, "sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA=="],
 
     "picomatch": ["picomatch@4.0.7", "", {}, "sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA=="],
+
+    "pkg-pr-new": ["pkg-pr-new@0.0.95", "", { "bin": { "pkg-pr-new": "bin/cli.js" } }, "sha512-rpuo5k4FIEHW7A84KBGE4iNTbBxX1+ehtKSKOeRXWuxdIEQCOhSg1X8Wop0Hpn+/YYH1AoKTkHg7RZqsdsZ2zQ=="],
 
     "publint": ["publint@0.3.25", "", { "dependencies": { "@publint/pack": "^0.1.7", "package-manager-detector": "^1.8.0", "picocolors": "^1.1.1", "sade": "^1.8.1" }, "bin": { "publint": "./src/cli.js" } }, "sha512-WMMbn/d7JqRlfXQL/JUI4n5skC8cJ5WVr8/wT5mmiYWkUdENkZr1I5rgs2+dQPVRgoJd+JRYtB46MTsuDylw9g=="],
 

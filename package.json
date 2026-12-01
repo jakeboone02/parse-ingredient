@@ -52,10 +52,17 @@
     "watch": "bun test --watch",
     "lint": "oxlint",
     "fmt": "oxfmt",
-    "check:all": "bun run fmt && bun run lint && bun run build && bun run test && bun run docs"
+    "check:all": "lib-tools check"
+  },
+  "lib-tools": {
+    "tsc": [
+      ".",
+      "ci"
+    ],
+    "previewTemplate": "./ci"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "^0.18.5",
+    "@jakeboone02/lib-tools": "github:jakeboone02/lib-tools",
     "@types/bun": "^1.4.4",
     "@types/node": "^26.6.6",
     "@types/web": "^0.0.367",
@@ -64,7 +71,6 @@
     "oxfmt": "^0.79.0",
     "oxlint": "^1.94.0",
     "oxlint-tsgolint": "^7.0.2007",
-    "publint": "^0.3.25",
     "tsdown": "^0.23.7",
     "typedoc": "^0.28.20",
     "typescript": "^6.0.3"
