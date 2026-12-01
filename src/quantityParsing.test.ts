@@ -257,10 +257,12 @@ const minTime = (fn: () => void, runs = 5): number => {
  * Absolute backstop catches inputs catastrophic at every size.
  */
 const expectLinear = (make: (n: number) => string, run: (s: string) => void, n: number) => {
-  let tSmall = minTime(() => run(make(n)));
+  let small = make(n);
+  let tSmall = minTime(() => run(small));
   while (tSmall < 2 && n < 1_000_000) {
     n *= 2;
-    tSmall = minTime(() => run(make(n)));
+    small = make(n);
+    tSmall = minTime(() => run(small));
   }
   const big = make(n * 4);
   const tBig = minTime(() => run(big));
