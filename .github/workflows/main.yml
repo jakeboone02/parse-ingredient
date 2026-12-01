@@ -7,7 +7,7 @@ on:
 
 jobs:
   ci:
-    uses: jakeboone02/lib-tools/.github/workflows/ci.yml@e84c3080676f416beb84e57aa4b941b29bbacce6 # main
+    uses: jakeboone02/lib-tools/.github/workflows/ci.yml@1d83081c9558868a055a2a179bcbecf1c9ab8cc2 # main
     permissions:
       contents: read
     secrets: inherit
