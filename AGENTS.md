@@ -19,7 +19,19 @@ parse-ingredient is a TypeScript library that parses recipe ingredient lines int
 - **Demo server:** `bun start` (`demo/server.mts`, port 3000)
 - **Regenerate CI demo examples:** `bun run generate:ci-examples`
 
-CI (`.github/workflows/main.yml`) runs `bunx tsc`, `bunx tsc -p ci`, `bun run build`, `bun run test`, `bun run fmt --check`, and `bun run lint`, plus `attw`, `publint`, and a pkg.pr.new publish. Keep those green. The watch, single-file test, docs, and `generate:ci-examples` commands are local-only, but a stale `ci/src/examples.ts` fails `bun run test` via `src/ciExamples.test.ts`.
+CI (`.github/workflows/main.yml`) runs `lib-tools check --ci` (see below; `tsc` covers `.` and `ci`), then uploads to Codecov and publishes to pkg.pr.new. Keep it green. The watch, single-file test, docs, and `generate:ci-examples` commands are local-only, but a stale `ci/src/examples.ts` fails `bun run test` via `src/ciExamples.test.ts`.
+
+## Shared tooling (`lib-tools`)
+
+CI workflows, base configs, check scripts, and the Renovate preset are shared with the sibling libraries (numeric-quantity, format-quantity, parse-ingredient) via `@jakeboone02/lib-tools`. It is installed from `github:jakeboone02/lib-tools` and is not on npm; the source usually lives at `../lib-tools`.
+
+- `.github/workflows/*.yml` are thin callers of `lib-tools`'s reusable workflows. Change CI behavior in `lib-tools`, not here. Do not rename `publish.yml`: npm trusted publishing (OIDC) validates the caller's filename.
+- `bun run check:all` runs `lib-tools check`: fmt, lint, `tsc -p` for each `lib-tools.tsc` entry in `package.json`, build, test, attw, publint, and docs. CI runs `lib-tools check --ci`, which checks formatting instead of fixing it and skips docs.
+- `tsconfig.json`, `.oxlintrc.json`, and `oxfmt.config.mts` extend shared bases. Keep only repo-specific settings here (`target`/`lib`/`include`, `ignorePatterns`). `oxfmt.config.mts` must stay `.mts` because the package is CommonJS.
+- TypeDoc's GA and README-H1 plugins come from `lib-tools`.
+- `@arethetypeswrong/cli`, `publint`, and `pkg-pr-new` are `lib-tools` deps. Don't re-add them here.
+- Dependencies are updated by Renovate (`renovate.json` → `default.json` in `lib-tools`), not Dependabot.
+- A change that belongs in all three repos should go into `lib-tools`, not be copied here.
 
 ## Architecture
 

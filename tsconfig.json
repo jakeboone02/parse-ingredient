@@ -1,18 +1,8 @@
 {
+  "extends": "@jakeboone02/lib-tools/tsconfig.base.json",
   "compilerOptions": {
     "target": "es2022",
-    "types": ["bun", "web"],
-    "isolatedModules": true,
-    "isolatedDeclarations": true,
-    "declaration": true,
-    "sourceMap": true,
-    "strict": true,
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "esModuleInterop": true,
-    "noEmit": true,
-    "skipLibCheck": true,
     "lib": ["ES2022", "DOM"]
   },
-  "include": ["./*.ts", "./demo", "./scripts", "./src", "tsdown.config.mts"]
+  "include": ["./*.ts", "./demo", "./scripts", "./src", "./*.mts"]
 }

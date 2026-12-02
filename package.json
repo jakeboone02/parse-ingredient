@@ -52,24 +52,30 @@
     "watch": "bun test --watch",
     "lint": "oxlint",
     "fmt": "oxfmt",
-    "check:all": "bun run fmt && bun run lint && bun run build && bun run test && bun run docs"
+    "check:all": "lib-tools check"
+  },
+  "lib-tools": {
+    "tsc": [
+      ".",
+      "ci"
+    ],
+    "previewTemplate": "./ci"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "^0.18.5",
-    "@types/bun": "^1.4.4",
-    "@types/node": "^26.6.6",
-    "@types/web": "^0.0.367",
+    "@jakeboone02/lib-tools": "github:jakeboone02/lib-tools#1d83081c9558868a055a2a179bcbecf1c9ab8cc2",
+    "@types/bun": "^1.4.5",
+    "@types/node": "^26.6.11",
+    "@types/web": "^0.0.368",
     "@typescript/native-preview": "^7.0.0-dev.20260707.2",
-    "format-quantity": "^3.2.0",
-    "oxfmt": "^0.79.0",
-    "oxlint": "^1.94.0",
-    "oxlint-tsgolint": "^7.0.2007",
-    "publint": "^0.3.25",
+    "format-quantity": "^3.2.1",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "tsdown": "^0.23.7",
     "typedoc": "^0.28.20",
     "typescript": "^6.0.3"
   },
   "dependencies": {
-    "numeric-quantity": "^3.3.7"
+    "numeric-quantity": "^3.3.9"
   }
 }
