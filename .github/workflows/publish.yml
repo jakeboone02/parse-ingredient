@@ -7,7 +7,7 @@ on:
 jobs:
   # npm trusted publishing (OIDC) validates this caller's filename; don't rename
   publish:
-    uses: jakeboone02/lib-tools/.github/workflows/publish.yml@1d83081c9558868a055a2a179bcbecf1c9ab8cc2 # main
+    uses: jakeboone02/lib-tools/.github/workflows/publish.yml@v2
     permissions:
       contents: read
       id-token: write
